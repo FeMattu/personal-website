@@ -1,41 +1,40 @@
-# Federico Mattucci: personal website
+# Federico Mattucci — portfolio
 
-Bilingual (IT default, EN) portfolio + CV with an admin area. Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4,
-shadcn/ui, Prisma 6 + PostgreSQL, Auth.js v5, next-intl, next-themes.
+Personal portfolio and CV with a built-in admin, live at **https://federicomattucci.tech**.
+English at `/`, Italian at `/it`. Everything on the site is editable from `/admin` (draft → publish).
 
-> Branch `feat/site-rewrite` is a clean rewrite. Project memory for Claude Code: [CLAUDE.md](CLAUDE.md) and `.claude/memory/`.
+Specification and design: [`docs/design/portfolio-spec.md`](docs/design/portfolio-spec.md) · decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+deploy: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-## Run locally
+## Stack
 
-Requirements: Node >= 22, pnpm >= 10, Docker.
+Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 + shadcn/ui · Geist · PostgreSQL 17 + Prisma 6 ·
+Auth.js v5 (password, GitHub, Google; owner e-mail only) · next-intl · sharp + exifr · vitest + Playwright · Docker.
 
-```bash
+## How content works
+
+- The admin edits a **working copy** (database tables). Changes autosave as drafts and are listed as "modifiche non pubblicate".
+- **Pubblica** freezes the whole working copy into a validated JSON snapshot; the public site only ever reads the latest snapshot.
+- **Anteprima** opens the site in Next.js Draft Mode (drafts visible); **Annulla tutte** restores the last published version.
+- Limits enforced in the UI and on the server: 4 featured projects, 5 photos on the home page, English alt text required for photos.
+
+## Local development
+
+```sh
+cp .env.example .env                                  # fill in AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD_HASH
+docker compose -f compose.dev.yaml up -d db           # Postgres on 127.0.0.1:54340 (site + site_test)
 pnpm install
-cp .env.example .env          # fill in AUTH_SECRET (openssl rand -base64 33) and ADMIN_EMAIL
-pnpm docker:dev               # Postgres only (127.0.0.1:54340), creates DBs `site` and `site_test`
-pnpm db:migrate               # prisma migrate deploy + generate
-pnpm db:seed                  # idempotent seed from the CV (never overwrites admin edits)
-pnpm auth:hash "my password"  # paste the printed ADMIN_PASSWORD_HASH into .env
-pnpm dev                      # http://localhost:3000  (admin: /login)
+pnpm db:migrate && pnpm db:seed                       # schema + initial content from the CV
+pnpm dev                                              # http://localhost:3000 — admin at /admin/login
 ```
 
-Everything in Docker (production-like, one command): `docker compose up -d --build` (set `POSTGRES_PASSWORD`, `AUTH_SECRET`, `ADMIN_EMAIL`
-in `.env`). Hot-reload stack: `docker compose -f compose.dev.yaml up`. Local S3 for the photo pipeline: `docker compose --profile s3 up -d`.
+`pnpm auth:hash "<password>"` prints the value for `ADMIN_PASSWORD_HASH`.
 
-## Scripts
+## Quality gate
 
-`dev` `build` `start` `lint` `typecheck` `test` `test:integration` `test:coverage` `test:e2e` `db:migrate` `db:migration <name>` `db:seed`
-`db:studio` `docker:up` `docker:dev` `auth:hash` `knip` `format`.
+```sh
+pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build
+```
 
-Quality gate before every commit: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
-
-## Structure
-
-See [CLAUDE.md](CLAUDE.md). Docs: [REWRITE_PLAN](docs/REWRITE_PLAN.md), [DECISIONS](docs/DECISIONS.md), [PHOTOS-AWS-SETUP](docs/PHOTOS-AWS-SETUP.md),
-[CONTENT_MAPPING](docs/CONTENT_MAPPING.md), [architecture before](docs/architecture-before.md) / [after](docs/architecture-after.md), [PR checklist](docs/PR.md).
-
-## Photos
-
-The photo portfolio UI is a "coming soon" shell. The data layer (`PhotoAlbum`, `Photo`, `PhotoVariant`), the storage abstraction
-(local now, S3 + CloudFront ready), upload validation, EXIF, AVIF/WebP variants and blur placeholders are implemented and tested; follow
-[docs/PHOTOS-AWS-SETUP.md](docs/PHOTOS-AWS-SETUP.md) to switch to S3.
+The same gate runs in GitHub Actions on every pull request; a push to `main` (or a `v*` tag) builds the Docker images,
+pushes them to GHCR and deploys them to the VPS.
