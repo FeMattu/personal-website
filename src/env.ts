@@ -19,6 +19,16 @@ const groups = {
     ADMIN_PASSWORD_HASH: optional(z.string().min(1)),
     AUTH_GITHUB_ID: optional(z.string()),
     AUTH_GITHUB_SECRET: optional(z.string()),
+    AUTH_GOOGLE_ID: optional(z.string()),
+    AUTH_GOOGLE_SECRET: optional(z.string()),
+  }),
+  screenshot: z.object({
+    /** Microlink renders the live URL (free tier needs no key). Set `off` to disable automatic screenshots. */
+    SCREENSHOT_PROVIDER: z.preprocess(
+      emptyToUndefined,
+      z.enum(['microlink', 'off']).default('microlink'),
+    ),
+    MICROLINK_API_KEY: optional(z.string()),
   }),
   storage: z.object({
     STORAGE_DRIVER: z.preprocess(emptyToUndefined, z.enum(['local', 's3']).default('local')),

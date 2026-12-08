@@ -36,18 +36,18 @@ export function variantKey(sha256: string, width: number, format: string): strin
   return `v/${sha256}/${width}.${cleanExt(format)}`
 }
 
-export function avatarKey(hash: string, ext: string): string {
+/** Kinds of admin uploads other than gallery photos (each has its own folder). */
+export const UPLOAD_KINDS = ['portrait', 'og', 'logo', 'preview', 'gallery', 'cv'] as const
+export type UploadKind = (typeof UPLOAD_KINDS)[number]
+
+export function uploadKey(kind: UploadKind, hash: string, ext: string): string {
   assertHash(hash)
-  return `uploads/avatar/${hash}.${cleanExt(ext)}`
+  return `uploads/${kind}/${hash}.${cleanExt(ext)}`
 }
 
-export function coverKey(hash: string, ext: string): string {
-  assertHash(hash)
-  return `uploads/cover/${hash}.${cleanExt(ext)}`
-}
-
-const HASHED_KEY =
-  /^(originals\/[a-f0-9]{2}\/[a-f0-9]{64}\.|v\/[a-f0-9]{64}\/|uploads\/(avatar|cover)\/[a-f0-9]{64}\.)/
+const HASHED_KEY = new RegExp(
+  String.raw`^(originals/[a-f0-9]{2}/[a-f0-9]{64}\.|v/[a-f0-9]{64}/|uploads/(${UPLOAD_KINDS.join('|')})/[a-f0-9]{64}\.)`,
+)
 
 export const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 

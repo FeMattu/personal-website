@@ -1,354 +1,509 @@
 /**
- * Seed content, taken from the current LaTeX CV and the old site texts (see docs/CONTENT_MAPPING.md).
- * Nothing here is invented: unknown data stays empty so it can be filled in from the admin.
+ * Initial content (spec §8, taken from the CV). Unknown data stays empty so the owner fills it in
+ * from the admin; nothing personal that should stay private (e.g. the phone number) is committed.
  */
+import type { SiteContent } from '../src/lib/content/schema'
+import { lt, type LList, type LText } from '../src/lib/i18n/text'
 
-type L = { it: string; en: string }
-type LList = { it: string[]; en: string[] }
-
-/** First day of a month as a civil (UTC) date. */
-const d = (year: number, month: number) => new Date(Date.UTC(year, month - 1, 1))
-
-export const locales = [
-  { code: 'it', name: 'Italiano', isDefault: true, position: 0 },
-  { code: 'en', name: 'English', isDefault: false, position: 1 },
-]
-
-export const siteTexts: Record<string, L> = {
-  'hero.role': {
-    it: 'Sviluppatore full-stack · Studente di Laurea Magistrale in AI',
-    en: 'Full-stack developer · MSc student in Artificial Intelligence',
+export const site: SiteContent = {
+  profile: {
+    name: 'Federico Mattucci',
+    location: 'Lucca · Pisa, Italy',
+    headline: lt(
+      'Software Engineer · MSc Artificial Intelligence @ UniPi',
+      'Software Engineer · MSc Intelligenza Artificiale @ UniPi',
+    ),
+    bio: lt(
+      "Full-stack developer and AI student at the University of Pisa. I build web products end-to-end — from Spring Boot APIs to Angular and React interfaces — and I'm exploring where AI meets blockchain and bionic engineering.",
+      "Sviluppatore full-stack e studente di AI all'Università di Pisa. Costruisco prodotti web dall'inizio alla fine — dalle API Spring Boot alle interfacce Angular e React — ed esploro dove l'AI incontra la blockchain e l'ingegneria bionica.",
+    ),
+    portraitKey: null,
   },
-  'hero.location': { it: 'Lucca, Italia', en: 'Lucca, Italy' },
-  'about.bio': {
-    it: 'Laureato in Informatica (Università di Pisa), ora iscritto alla Laurea Magistrale in Intelligenza Artificiale, con esperienza pratica di sviluppo full-stack (Java, Spring Boot, Angular, React). Ho guidato un dipartimento IT in una Junior Enterprise e realizzato soluzioni web come freelance. Parlo inglese correntemente e ho esperienza internazionale. Appassionato di blockchain e criptovalute e dell’incontro tra AI e Bionic Engineering, con un focus su protesi avanzate e interfacce uomo-macchina. Cerco un ambiente competitivo e dinamico in cui portare motivazione e competenze tecniche.',
-    en: 'Computer Science graduate (University of Pisa) now pursuing an MSc in Artificial Intelligence, with hands-on experience in full-stack development (Java, Spring Boot, Angular, React). Proven leadership in a Junior Enterprise and a track record of delivering freelance web solutions. Fluent in English, with international experience. Passionate about blockchain and cryptocurrencies, and about the intersection of AI and Bionic Engineering, with a focus on advanced prosthetics and human-machine interfaces. Looking for a competitive, agile environment where I can bring motivation and technical expertise.',
+  availability: {
+    enabled: true,
+    message: lt(
+      'Open to internships & freelance projects — 2027',
+      'Disponibile per tirocini e progetti freelance — 2027',
+    ),
   },
-  'about.interests': {
-    it: 'Blockchain e criptovalute, Robotica medica e BCI, Cloud computing, Fotografia, Tennis, Calcio, Triathlon, Corsa.',
-    en: 'Blockchain & Cryptocurrency, Medical Robotics & BCI, Cloud Computing, Photography, Tennis, Football, Triathlon, Running.',
+  stats: [
+    {
+      id: 'experience',
+      label: lt('Experience', 'Esperienza'),
+      value: '2+ years',
+      hint: lt('building production web apps', 'app web in produzione'),
+    },
+    {
+      id: 'freelance',
+      label: lt('Freelance', 'Freelance'),
+      value: '3 clients',
+      hint: lt('Ethibit · EIS Versilia · AGB Design'),
+    },
+    {
+      id: 'education',
+      label: lt('Education', 'Formazione'),
+      value: 'BSc → MSc',
+      hint: lt('Computer Science, University of Pisa', 'Informatica, Università di Pisa'),
+    },
+    {
+      id: 'languages',
+      label: lt('Languages', 'Lingue'),
+      value: 'IT · EN',
+      hint: lt(
+        'Native Italian, fluent English (IELTS 6.5)',
+        'Italiano madrelingua, inglese fluente (IELTS 6.5)',
+      ),
+    },
+  ],
+  interests: [
+    'Blockchain & crypto',
+    'Medical robotics & BCI',
+    'Cloud',
+    'Photography',
+    'Tennis',
+    'Football',
+    'Triathlon',
+    'Running',
+  ],
+  cv: { en: null, it: null },
+  contacts: {
+    email: { value: 'mattucci.federico@gmail.com', visible: true },
+    phone: { value: '', visible: false },
+    city: { value: 'Lucca · Pisa, Italy', visible: true },
   },
-  'seo.home.description': {
-    it: 'Federico Mattucci: laureato in Informatica, studente di Laurea Magistrale in AI, sviluppatore full-stack e fotografo.',
-    en: 'Federico Mattucci: CS graduate, MSc AI student, full-stack developer and photographer.',
+  socials: [
+    {
+      id: 'linkedin',
+      platform: 'linkedin',
+      url: 'https://www.linkedin.com/in/federico-mattucci',
+      inHero: true,
+    },
+    { id: 'github', platform: 'github', url: 'https://github.com/FeMattu', inHero: true },
+    {
+      id: 'instagram',
+      platform: 'instagram',
+      url: 'https://www.instagram.com/fede_mattu_',
+      inHero: true,
+    },
+    { id: 'email', platform: 'email', url: 'mailto:mattucci.federico@gmail.com', inHero: true },
+  ],
+  contactSection: {
+    title: lt("Let's build something", 'Costruiamo qualcosa'),
+    subtitle: lt('worth shipping.', 'che valga la pena.'),
+    formEnabled: false,
+  },
+  photography: {
+    intro: lt(
+      'Three years shooting luxury watch campaigns for TFP Watch, plus the places I travel through. Same eye for detail I bring to interfaces.',
+      'Tre anni di campagne per orologi di lusso con TFP Watch, più i posti che attraverso in viaggio. La stessa cura per i dettagli che porto nelle interfacce.',
+    ),
+    homeIntro: lt(
+      'Product photography for luxury watch campaigns at TFP Watch, plus travel and street work.',
+      'Fotografia di prodotto per le campagne di orologi di lusso di TFP Watch, più viaggi e street.',
+    ),
+  },
+  seo: {
+    title: lt('Federico Mattucci — Software Engineer'),
+    description: lt(
+      'Full-stack developer and MSc AI student at the University of Pisa. Projects, experience and photography.',
+      "Sviluppatore full-stack e studente MSc in AI all'Università di Pisa. Progetti, esperienze e fotografia.",
+    ),
+    ogImageKey: null,
   },
 }
 
-export type ExperienceSeed = {
+export interface SeedRole {
+  title: LText
+  period: string
+  points: LList
+}
+export interface SeedEntry {
+  kind: 'EXPERIENCE' | 'EDUCATION'
   slug: string
-  organization: string
-  role: L
-  location: string
-  summary: L
-  highlights: LList
-  startDate: Date
-  endDate: Date | null
-  tags: string[]
-  featured: boolean
+  org: string
+  initials: string
+  about: LText
+  place: string
+  startDate: string | null
+  endDate: string | null
+  periodLabel?: string
+  note?: LText
+  skills: string[]
+  project?: string
+  roles: SeedRole[]
 }
 
-export const experiences: ExperienceSeed[] = [
+const role = (title: string, period: string, points: string[], titleIt = ''): SeedRole => ({
+  title: lt(title, titleIt),
+  period,
+  points: { en: points },
+})
+
+export const entries: SeedEntry[] = [
   {
-    slug: 'jevis-it-senior-associate',
-    organization: 'JEVIS Junior Enterprise',
-    role: { it: 'IT Senior Associate', en: 'IT Senior Associate' },
-    location: 'Pisa, Italy',
-    summary: {
-      it: 'Mentoring dei junior e gestione del rapporto con i clienti.',
-      en: 'Mentoring junior associates and managing client relationships.',
-    },
-    highlights: {
-      it: [
-        'Mentoring dei junior associate su best practice di sviluppo software e metodologie agili.',
-        'Gestione dei rapporti con i clienti e traduzione dei requisiti di business in specifiche tecniche.',
-      ],
-      en: [
-        'Mentoring junior associates on software development best practices and agile methodologies.',
-        'Managing client relationships and translating business requirements into technical specifications.',
-      ],
-    },
-    startDate: d(2026, 2),
+    kind: 'EXPERIENCE',
+    slug: 'jevis',
+    org: 'JEVIS Junior Enterprise',
+    initials: 'JEVIS',
+    about: lt(
+      'Student-run consulting company · University of Pisa',
+      'Società di consulenza gestita da studenti · Università di Pisa',
+    ),
+    place: 'Pisa, Italy',
+    startDate: '2025-04-01',
     endDate: null,
-    tags: ['Agile', 'Mentoring'],
-    featured: true,
-  },
-  {
-    slug: 'jevis-it-deputy-head',
-    organization: 'JEVIS Junior Enterprise',
-    role: { it: 'IT Deputy Head', en: 'IT Deputy Head' },
-    location: 'Pisa, Italy',
-    summary: {
-      it: 'Coordinamento del dipartimento IT per progetti di consulenza gestiti da studenti.',
-      en: 'Led the IT department on student-led consulting projects.',
-    },
-    highlights: {
-      it: [
-        'Guida del dipartimento IT, con coordinamento della distribuzione dei task e delle tempistiche dei progetti di consulenza gestiti da studenti.',
-      ],
-      en: [
-        'Led the IT department, coordinating task distribution and project timelines for student-led consulting projects.',
-      ],
-    },
-    startDate: d(2025, 9),
-    endDate: d(2026, 2),
-    tags: ['Leadership'],
-    featured: true,
-  },
-  {
-    slug: 'jevis-it-junior-associate',
-    organization: 'JEVIS Junior Enterprise',
-    role: { it: 'IT Junior Associate', en: 'IT Junior Associate' },
-    location: 'Pisa, Italy',
-    summary: {
-      it: 'Sviluppo web interno con WordPress e plugin PHP personalizzati.',
-      en: 'Internal web development with WordPress and custom PHP plugins.',
-    },
-    highlights: {
-      it: ['Contributo a progetti web interni con WordPress e plugin PHP personalizzati.'],
-      en: [
-        'Contributed to internal web development projects using WordPress and custom PHP plugins.',
-      ],
-    },
-    startDate: d(2025, 4),
-    endDate: d(2025, 9),
-    tags: ['WordPress', 'PHP'],
-    featured: false,
-  },
-  {
-    slug: 'hastega-full-stack-developer',
-    organization: 'Hastega (Demcode Srl SB)',
-    role: { it: 'Full-Stack Developer', en: 'Full-Stack Developer' },
-    location: 'Lucca, Italy',
-    summary: {
-      it: 'Applicazioni web enterprise con Angular e Spring Boot.',
-      en: 'Enterprise web applications with Angular and Spring Boot.',
-    },
-    highlights: {
-      it: [
-        'Sviluppo e manutenzione di applicazioni web enterprise con Angular (frontend) e Spring Boot (backend).',
-        'Ottimizzazione delle query SQL, migliorando prestazioni di recupero dati e sicurezza del sistema.',
-        'Collaborazione in un team agile per implementare API RESTful e garantire l’integrazione con il frontend.',
-      ],
-      en: [
-        'Developed and maintained enterprise web applications using Angular (frontend) and Spring Boot (backend).',
-        'Optimized SQL database queries, improving data retrieval performance and system security.',
-        'Collaborated in an agile team to implement RESTful APIs and ensure seamless front-end integration.',
-      ],
-    },
-    startDate: d(2024, 6),
-    endDate: d(2024, 11),
-    tags: ['Angular', 'Spring Boot', 'SQL', 'REST'],
-    featured: true,
-  },
-  {
-    slug: 'freelance-web-developer',
-    organization: 'Freelance',
-    role: { it: 'Web Developer e Consulente', en: 'Web Developer & Consultant' },
-    location: 'Remote',
-    summary: {
-      it: 'Soluzioni web complete per clienti tra cui Ethibit Srl, EIS Versilia e AGB Design.',
-      en: 'Full-cycle web solutions for clients including Ethibit Srl, EIS Versilia and AGB Design.',
-    },
-    highlights: {
-      it: [
-        'Realizzazione di soluzioni web complete per clienti tra cui Ethibit Srl, EIS Versilia e AGB Design.',
-        'Ottimizzazione di UI/UX e prestazioni dei siti, garantendo la responsività su tutti i dispositivi.',
-      ],
-      en: [
-        'Delivered full-cycle web solutions for clients including Ethibit Srl, EIS Versilia and AGB Design.',
-        'Optimized UI/UX design and site performance, ensuring responsiveness across devices.',
-      ],
-    },
-    startDate: d(2024, 6),
-    endDate: null,
-    tags: ['Web', 'UI/UX', 'Performance'],
-    featured: true,
-  },
-  {
-    slug: 'tfp-watch-social-media-photographer',
-    organization: 'TFP Watch',
-    role: {
-      it: 'Social Media Manager, Fotografo e Modello',
-      en: 'Social Media Manager, Photographer & Model',
-    },
-    location: 'Lucca-Florence, Italy',
-    summary: {
-      it: 'Strategia di contenuti digitali e fotografia di prodotto per campagne di orologi di lusso.',
-      en: 'Digital content strategy and product photography for luxury watch campaigns.',
-    },
-    highlights: {
-      it: [
-        'Gestione della strategia di contenuti digitali e fotografia di prodotto di alto livello per campagne di orologi di lusso; modello nei shooting del brand.',
-      ],
-      en: [
-        'Managed digital content strategy and conducted high-end product photography for luxury watch campaigns; also modeled in brand photo shoots.',
-      ],
-    },
-    startDate: d(2023, 9),
-    endDate: d(2026, 6),
-    tags: ['Photography', 'Social Media'],
-    featured: false,
-  },
-]
-
-export type EducationSeed = {
-  slug: string
-  institution: string
-  title: L
-  location: string
-  summary: L | null
-  highlights: LList | null
-  startDate: Date
-  endDate: Date | null
-}
-
-export const education: EducationSeed[] = [
-  {
-    slug: 'unipi-msc-computer-science-ai',
-    institution: 'University of Pisa',
-    title: {
-      it: 'Laurea Magistrale in Informatica – Intelligenza Artificiale',
-      en: 'MSc in Computer Science – Artificial Intelligence',
-    },
-    location: 'Pisa, Italy',
-    summary: {
-      it: 'In corso. Conseguimento previsto: settembre 2028.',
-      en: 'Ongoing. Expected: September 2028.',
-    },
-    highlights: null,
-    startDate: d(2026, 9),
-    endDate: null,
-  },
-  {
-    slug: 'unipi-bsc-computer-science',
-    institution: 'University of Pisa',
-    title: { it: 'Laurea in Informatica (conseguita)', en: 'BSc in Computer Science (Graduated)' },
-    location: 'Pisa, Italy',
-    summary: {
-      it: 'Tesi: POESIA, Proof Of ESG-Informed Authority per MultiChain.',
-      en: 'Thesis: POESIA, Proof Of ESG-Informed Authority for MultiChain.',
-    },
-    highlights: {
-      it: [
-        'Tesi: POESIA (Proof Of ESG-Informed Authority for MultiChain). Progettazione e implementazione di un protocollo di consenso come fork di MultiChain (fork di Bitcoin), sviluppato con Apuana SB per la piattaforma di tracciabilità della supply chain MyLedger (C++, Python).',
-        'Erasmus+: 5 mesi di studio a Barcellona, Spagna.',
-      ],
-      en: [
-        'Thesis: POESIA: Proof Of ESG-Informed Authority for MultiChain. Designed and implemented a consensus protocol as a fork of MultiChain (Bitcoin fork), developed with Apuana SB for the MyLedger supply-chain traceability platform (C++, Python).',
-        'Erasmus+ Exchange: 5 months studying abroad in Barcelona, Spain.',
-      ],
-    },
-    startDate: d(2023, 9),
-    endDate: d(2026, 10),
-  },
-  {
-    slug: 'iti-fermi-it-telecommunications',
-    institution: 'I.T.I. E. Fermi',
-    title: {
-      it: 'Diploma in Informatica e Telecomunicazioni',
-      en: 'Diploma in IT & Telecommunications',
-    },
-    location: 'Lucca, Italy',
-    summary: null,
-    highlights: {
-      it: [
-        'Specializzazione in architetture di rete, protocolli di telecomunicazione e sistemi informatici.',
-      ],
-      en: [
-        'Specialized in Network Architecture, Telecommunications protocols and Computer Systems.',
-      ],
-    },
-    startDate: d(2018, 9),
-    endDate: d(2023, 7),
-  },
-]
-
-export const certifications: { slug: string; name: L; issuer: string | null }[] = [
-  { slug: 'ielts-6-5', name: { it: 'IELTS 6.5', en: 'IELTS 6.5' }, issuer: null },
-  {
-    slug: 'blsd',
-    name: { it: 'BLSD (Basic Life Support)', en: 'BLSD (Basic Life Support)' },
-    issuer: null,
-  },
-  {
-    slug: 'workplace-safety-d-lgs-81-2008',
-    name: {
-      it: 'Formazione su salute e sicurezza sul lavoro (D.Lgs. 81/2008)',
-      en: 'Workplace Health & Safety Training (D.Lgs. 81/2008)',
-    },
-    issuer: null,
-  },
-]
-
-export const skillCategories: { slug: string; name: L; skills: string[] }[] = [
-  {
-    slug: 'programming-languages',
-    name: { it: 'Linguaggi di programmazione', en: 'Programming Languages' },
     skills: [
-      'Java',
-      'Python',
-      'C/C++',
-      'JavaScript',
-      'TypeScript',
-      'SQL',
-      'Assembly',
-      'Verilog',
-      'PHP',
+      'Mentoring',
+      'Agile',
+      'Client management',
+      'Requirements analysis',
+      'WordPress',
+      'PHP plugins',
+    ],
+    project: 'jevis-internal-tools',
+    roles: [
+      role('IT Senior Associate', 'Feb 2026 — Now', [
+        'Mentoring junior associates on development best practices and agile methods.',
+        'Managing client relationships and turning business requirements into technical specs.',
+      ]),
+      role('IT Deputy Head', 'Sep 2025 — Feb 2026', [
+        'Led the IT department: task distribution and timelines for student-led consulting projects.',
+      ]),
+      role('IT Junior Associate', 'Apr 2025 — Sep 2025', [
+        'Built internal web projects with WordPress and custom PHP plugins.',
+      ]),
     ],
   },
   {
-    slug: 'frameworks-libraries',
-    name: { it: 'Framework e librerie', en: 'Frameworks & Libraries' },
-    skills: ['Spring Boot', 'Angular', 'React', 'Flutter', 'Node.js'],
+    kind: 'EXPERIENCE',
+    slug: 'freelance',
+    org: 'Freelance',
+    initials: 'FL',
+    about: lt(
+      'Independent web developer & consultant',
+      'Sviluppatore web e consulente indipendente',
+    ),
+    place: 'Remote',
+    startDate: '2024-06-01',
+    endDate: null,
+    skills: ['UX/UI', 'Performance', 'WordPress'],
+    project: 'ethibit',
+    roles: [
+      role('Web Developer & Consultant', 'Jun 2024 — Now', [
+        'Complete web solutions for Ethibit Srl, EIS Versilia and AGB Design.',
+        'UI/UX optimisation, performance tuning and responsive builds.',
+      ]),
+    ],
   },
   {
-    slug: 'devops-tools',
-    name: { it: 'DevOps e strumenti', en: 'DevOps & Tools' },
-    skills: ['Git', 'Docker', 'JIRA', 'Linux', 'Windows', 'WordPress/Elementor'],
+    kind: 'EXPERIENCE',
+    slug: 'hastega',
+    org: 'Hastega (Demcode Srl SB)',
+    initials: 'HST',
+    about: lt(
+      'Software house · enterprise web applications',
+      'Software house · applicazioni web enterprise',
+    ),
+    place: 'Lucca, Italy',
+    startDate: '2024-06-01',
+    endDate: '2024-11-30',
+    skills: ['Angular', 'Spring Boot', 'SQL'],
+    project: 'enterprise-web-apps',
+    roles: [
+      role('Full-Stack Developer', 'Jun — Nov 2024', [
+        'Built enterprise applications with Angular and Spring Boot.',
+        'Optimised SQL queries and designed REST APIs in an agile team.',
+      ]),
+    ],
   },
   {
-    slug: 'networking',
-    name: { it: 'Reti', en: 'Networking' },
-    skills: ['TCP/IP', 'LAN/WAN Architecture', 'Server Configuration', 'Network Security'],
+    kind: 'EXPERIENCE',
+    slug: 'tfp-watch',
+    org: 'TFP Watch',
+    initials: 'TFP',
+    about: lt('Luxury watch brand', 'Brand di orologi di lusso'),
+    place: 'Lucca – Florence, Italy',
+    startDate: '2023-09-01',
+    endDate: '2026-06-30',
+    skills: ['Photography', 'Content strategy'],
+    roles: [
+      role('Social Media Manager & Photographer', 'Sep 2023 — Jun 2026', [
+        "Digital content strategy for the brand's social channels.",
+        'Product photography for luxury watch campaigns.',
+        'Model in the brand photo shoots.',
+      ]),
+    ],
+  },
+  {
+    kind: 'EDUCATION',
+    slug: 'msc-ai',
+    org: 'University of Pisa',
+    initials: 'UNIPI',
+    about: lt("Master's degree in Computer Science", 'Laurea magistrale in Informatica'),
+    place: 'Pisa, Italy',
+    startDate: '2026-09-01',
+    endDate: '2028-09-30',
+    note: lt(
+      'Artificial Intelligence curriculum. Expected Sep 2028.',
+      'Curriculum Intelligenza Artificiale. Fine prevista: settembre 2028.',
+    ),
+    skills: ['Machine learning', 'AI'],
+    roles: [
+      role(
+        'MSc Computer Science — AI',
+        'Sep 2026 — Sep 2028',
+        ['Artificial Intelligence curriculum.'],
+        'Laurea magistrale in Informatica — AI',
+      ),
+    ],
+  },
+  {
+    kind: 'EDUCATION',
+    slug: 'bsc-computer-science',
+    org: 'University of Pisa',
+    initials: 'UNIPI',
+    about: lt("Bachelor's degree in Computer Science", 'Laurea triennale in Informatica'),
+    place: 'Pisa, Italy',
+    startDate: '2023-09-01',
+    endDate: '2026-10-31',
+    note: lt(
+      'Thesis: POESIA — an ESG-informed consensus protocol for MultiChain.',
+      'Tesi: POESIA — un protocollo di consenso ESG-informed per MultiChain.',
+    ),
+    skills: ['C++', 'Python', 'Blockchain'],
+    project: 'poesia',
+    roles: [
+      role(
+        'BSc Computer Science',
+        'Sep 2023 — Oct 2026',
+        [
+          'Thesis: POESIA — Proof Of ESG-Informed Authority for MultiChain (C++, Python), with Apuana SB for MyLedger.',
+        ],
+        'Laurea triennale in Informatica',
+      ),
+    ],
+  },
+  {
+    kind: 'EDUCATION',
+    slug: 'erasmus-barcelona',
+    org: 'Universitat de Barcelona',
+    initials: 'UB',
+    about: lt('Erasmus+ exchange semester', 'Semestre di scambio Erasmus+'),
+    place: 'Barcelona, Spain',
+    startDate: null,
+    endDate: null,
+    periodLabel: '5 months',
+    note: lt('Semester abroad in Barcelona, Spain.', 'Semestre all’estero a Barcellona, Spagna.'),
+    skills: [],
+    roles: [
+      role(
+        'Erasmus+ Exchange',
+        '5 months',
+        ['Semester abroad at the Universitat de Barcelona.'],
+        'Scambio Erasmus+',
+      ),
+    ],
+  },
+  {
+    kind: 'EDUCATION',
+    slug: 'iti-fermi',
+    org: 'I.T.I. E. Fermi, Lucca',
+    initials: 'ITI',
+    about: lt(
+      'Technical high school · IT & Telecommunications',
+      'Istituto tecnico · Informatica e Telecomunicazioni',
+    ),
+    place: 'Lucca, Italy',
+    startDate: '2018-09-01',
+    endDate: '2023-07-31',
+    note: lt(
+      'Network architecture, telecom protocols, computer systems.',
+      'Architetture di rete, protocolli di telecomunicazione, sistemi.',
+    ),
+    skills: ['Networking'],
+    roles: [
+      role(
+        'Diploma in IT & Telecommunications',
+        '2018 — 2023',
+        ['Network architecture, telecom protocols, computer systems.'],
+        'Diploma in Informatica e Telecomunicazioni',
+      ),
+    ],
   },
 ]
 
-/** Spoken languages: named in their own language, level as an enum, detail per locale. */
-export const spokenLanguages: {
-  code: string
-  name: string
-  proficiency: 'NATIVE' | 'FLUENT'
-  detail: L | null
-}[] = [
-  { code: 'it', name: 'Italiano', proficiency: 'NATIVE', detail: null },
+export const skillGroups: { label: LText; items: string[] }[] = [
   {
-    code: 'en',
-    name: 'English',
-    proficiency: 'FLUENT',
-    detail: { it: 'IELTS 6.5', en: 'IELTS 6.5' },
+    label: lt('Languages', 'Linguaggi'),
+    items: ['Java', 'Python', 'C / C++', 'TypeScript', 'JavaScript', 'SQL', 'PHP'],
+  },
+  { label: lt('Frameworks'), items: ['Spring Boot', 'Angular', 'React', 'Flutter', 'Node.js'] },
+  {
+    label: lt('DevOps & tools', 'DevOps e strumenti'),
+    items: ['Git', 'Docker', 'Linux', 'JIRA', 'WordPress'],
+  },
+  { label: lt('Networking'), items: ['TCP/IP', 'LAN / WAN', 'Network security'] },
+]
+
+export interface SeedProject {
+  slug: string
+  title: string
+  summary: LText
+  category: string
+  year: number
+  tags: string[]
+  role: LText
+  client: string | null
+  stack: string[]
+  links: { label: string; url: string }[]
+  previewMode: 'AUTO' | 'UPLOAD' | 'NONE'
+  liveUrl: string | null
+  sections: { id: string; title: LText; body: LText }[]
+  featured: boolean
+}
+
+export const projects: SeedProject[] = [
+  {
+    slug: 'poesia',
+    title: 'POESIA',
+    summary: lt(
+      'Proof Of ESG-Informed Authority — a consensus protocol for MultiChain that weighs validators by their ESG credentials, built for supply-chain traceability.',
+      'Proof Of ESG-Informed Authority — un protocollo di consenso per MultiChain che pesa i validatori in base alle credenziali ESG, pensato per la tracciabilità della filiera.',
+    ),
+    category: 'Blockchain',
+    year: 2026,
+    tags: ['BSc thesis', 'Blockchain', 'Research'],
+    role: lt('Design & implementation', 'Progettazione e sviluppo'),
+    client: 'Apuana SB — MyLedger',
+    stack: ['C++', 'Python', 'MultiChain'],
+    links: [],
+    previewMode: 'NONE',
+    liveUrl: null,
+    sections: [
+      {
+        id: 'context',
+        title: lt('Context', 'Contesto'),
+        body: lt(
+          "MyLedger is a supply-chain traceability platform by Apuana SB, running on MultiChain — a permissioned blockchain derived from Bitcoin. The goal: let a network's environmental, social and governance credentials influence who gets to validate blocks.",
+        ),
+      },
+      {
+        id: 'built',
+        title: lt('What I built', 'Cosa ho fatto'),
+        body: lt(
+          'A fork of MultiChain with a new consensus rule set, implemented in C++, plus Python tooling to simulate and test the network.',
+        ),
+      },
+      {
+        id: 'outcome',
+        title: lt('Outcome', 'Risultato'),
+        body: lt(
+          'Defended as my BSc thesis in Computer Science at the University of Pisa, October 2026.',
+        ),
+      },
+    ],
+    featured: true,
+  },
+  {
+    slug: 'ethibit',
+    title: 'Ethibit',
+    summary: lt(
+      'Company website: UX redesign, responsive build and performance tuning.',
+      'Sito aziendale: redesign UX, sviluppo responsive e ottimizzazione delle prestazioni.',
+    ),
+    category: 'Web',
+    year: 2025,
+    tags: ['Freelance', 'Website'],
+    role: lt('Web development & UX', 'Sviluppo web e UX'),
+    client: 'Ethibit Srl',
+    stack: ['WordPress', 'PHP', 'CSS'],
+    links: [],
+    previewMode: 'AUTO',
+    liveUrl: 'https://ethibit.it',
+    sections: [],
+    featured: true,
+  },
+  {
+    slug: 'eis-versilia',
+    title: 'EIS Versilia',
+    summary: lt(
+      'Full-cycle web solution, from requirements to launch.',
+      'Soluzione web completa, dai requisiti al lancio.',
+    ),
+    category: 'Web',
+    year: 2025,
+    tags: ['Freelance', 'Website'],
+    role: lt('Web development', 'Sviluppo web'),
+    client: 'EIS Versilia',
+    stack: ['WordPress', 'PHP'],
+    links: [],
+    previewMode: 'AUTO',
+    liveUrl: 'https://eisversilia.it',
+    sections: [],
+    featured: true,
+  },
+  {
+    slug: 'jevis-internal-tools',
+    title: 'JEVIS internal tools',
+    summary: lt(
+      'Internal web projects for JEVIS Junior Enterprise, built on WordPress with custom PHP plugins.',
+      'Progetti web interni per JEVIS Junior Enterprise, su WordPress con plugin PHP personalizzati.',
+    ),
+    category: 'Web',
+    year: 2025,
+    tags: ['Junior Enterprise', 'WordPress'],
+    role: lt('IT department', 'Dipartimento IT'),
+    client: 'JEVIS Junior Enterprise',
+    stack: ['WordPress', 'PHP'],
+    links: [],
+    previewMode: 'AUTO',
+    liveUrl: 'https://jevis.it',
+    sections: [],
+    featured: false,
+  },
+  {
+    slug: 'agb-design',
+    title: 'AGB Design',
+    summary: lt(
+      'A clean showcase site for a design studio, optimised across devices.',
+      'Un sito vetrina pulito per uno studio di design, ottimizzato su ogni dispositivo.',
+    ),
+    category: 'Web',
+    year: 2024,
+    tags: ['Freelance', 'Portfolio site'],
+    role: lt('Web development', 'Sviluppo web'),
+    client: 'AGB Design',
+    stack: ['WordPress', 'CSS'],
+    links: [],
+    previewMode: 'AUTO',
+    liveUrl: 'https://agbdesign.it',
+    sections: [],
+    featured: true,
+  },
+  {
+    slug: 'enterprise-web-apps',
+    title: 'Enterprise web apps',
+    summary: lt(
+      'Enterprise applications with Angular and Spring Boot, built in an agile team (under NDA).',
+      'Applicazioni enterprise con Angular e Spring Boot, sviluppate in un team agile (sotto NDA).',
+    ),
+    category: 'Work',
+    year: 2024,
+    tags: ['Hastega', 'Full-stack'],
+    role: lt('Full-stack developer', 'Sviluppatore full-stack'),
+    client: 'Hastega (Demcode Srl SB)',
+    stack: ['Angular', 'Spring Boot', 'SQL'],
+    links: [],
+    previewMode: 'NONE',
+    liveUrl: null,
+    sections: [],
+    featured: false,
   },
 ]
 
-/** Contact links already published on the previous site / in the CV (tracking params removed). */
-export const socialLinks: {
-  kind: 'GITHUB' | 'LINKEDIN' | 'INSTAGRAM' | 'EMAIL' | 'PHONE'
-  label: string
-  url: string
-}[] = [
-  { kind: 'GITHUB', label: 'GitHub', url: 'https://github.com/FeMattu' },
-  {
-    kind: 'LINKEDIN',
-    label: 'LinkedIn',
-    url: 'https://www.linkedin.com/in/federico-mattucci-13aa1a249/',
-  },
-  { kind: 'INSTAGRAM', label: 'Instagram', url: 'https://www.instagram.com/fede_mattu_' },
-  { kind: 'EMAIL', label: 'Email', url: 'mailto:mattucci.federico@gmail.com' },
-  { kind: 'PHONE', label: '+39 334 185 4239', url: 'tel:+393341854239' },
-]
-
-/** Client projects named in the CV. Drafts with no invented details: fill them in from the admin. */
-export const draftProjects: { slug: string; title: L }[] = [
-  { slug: 'ethibit', title: { it: 'Ethibit Srl', en: 'Ethibit Srl' } },
-  { slug: 'eis-versilia', title: { it: 'EIS Versilia', en: 'EIS Versilia' } },
-  { slug: 'agb-design', title: { it: 'AGB Design', en: 'AGB Design' } },
+export const photoCategories: LText[] = [
+  lt('Product', 'Prodotto'),
+  lt('Travel', 'Viaggi'),
+  lt('Portrait', 'Ritratti'),
+  lt('Street'),
 ]
