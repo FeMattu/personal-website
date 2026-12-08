@@ -9,10 +9,10 @@ export class AuthError extends Error {
   }
 }
 
-/** Page guard: redirects to /login without an admin session. Call in EVERY admin page/layout. */
+/** Page guard: redirects to /admin/login without an admin session. Call in EVERY admin page/layout. */
 export async function requireAdmin() {
   const session = await auth()
-  if (!session?.user?.isAdmin) redirect('/login')
+  if (!session?.user?.isAdmin) redirect('/admin/login')
   return session
 }
 

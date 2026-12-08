@@ -30,7 +30,14 @@ export async function GET(
     'Content-Type': object.contentType ?? contentTypeFromKey(key),
     'Cache-Control': cacheControlFor(key),
     'X-Content-Type-Options': 'nosniff',
+    // Stored files are never documents of this origin: no scripts, no framing, sandboxed if opened directly.
+    'Content-Security-Policy':
+      "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
   })
+  const download = new URL(request.url).searchParams.get('download')
+  if (download && /^[\w .()-]{1,120}\.pdf$/.test(download)) {
+    headers.set('Content-Disposition', `attachment; filename="${download}"`)
+  }
   if (isContentHashed(key)) {
     const etag = `"${key.replace(/[^A-Za-z0-9]/g, '')}"`
     headers.set('ETag', etag)
