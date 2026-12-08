@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "projectsTitle": "Progetti",
+    "projectsDescription": "Siti web, ricerca e prodotti realizzati da {name}.",
+    "photographyTitle": "Fotografia",
+    "notFoundTitle": "Pagina non trovata"
+  },
+  "a11y": {
+    "skip": "Vai al contenuto",
+    "mainNav": "Navigazione principale",
+    "openMenu": "Apri il menu",
+    "language": "Lingua",
+    "home": "{name}, home",
+    "close": "Chiudi",
+    "external": "(si apre in una nuova scheda)",
+    "social": "Profili social"
+  },
+  "nav": {
+    "work": "Lavori",
+    "experience": "Esperienza",
+    "education": "Formazione",
+    "photography": "Fotografia",
+    "contact": "Contatti",
+    "downloadCv": "Scarica CV",
+    "admin": "Admin",
+    "backToTop": "Torna su",
+    "allProjects": "Tutti i progetti",
+    "home": "Home",
+    "projects": "Progetti"
+  },
+  "hero": {
+    "seeWork": "Guarda i lavori",
+    "getInTouch": "Contattami",
+    "findMe": "Mi trovi su",
+    "currently": "Attualmente",
+    "portrait": "Ritratto di {name}",
+    "portraitPlaceholder": "Ritratto · 4:5"
+  },
+  "sections": {
+    "experience": "Esperienza",
+    "education": "Formazione",
+    "skills": "Competenze",
+    "selectedWork": "Lavori scelti",
+    "lens": "Attraverso l'obiettivo",
+    "contact": "Contatti",
+    "selectRole": "Seleziona un ruolo per vedere i dettagli",
+    "interests": "Interessi",
+    "openGallery": "Apri la galleria"
+  },
+  "entry": {
+    "period": "Periodo",
+    "location": "Luogo",
+    "roles": "Ruoli",
+    "skills": "Competenze",
+    "relatedProject": "Progetto collegato",
+    "now": "Oggi",
+    "open": "Dettagli: {title}"
+  },
+  "projects": {
+    "count": "{count, plural, one {# progetto} other {# progetti}}",
+    "all": "Tutti",
+    "filter": "Filtra per categoria",
+    "role": "Ruolo",
+    "partner": "Partner",
+    "year": "Anno",
+    "stack": "Stack",
+    "links": "Link",
+    "openLive": "Apri il sito",
+    "nextProject": "Progetto successivo",
+    "previewOf": "Anteprima — {title}",
+    "noPreview": "Anteprima non disponibile",
+    "empty": "Ancora nessun progetto.",
+    "gallery": "Galleria"
+  },
+  "photos": {
+    "all": "Tutte",
+    "instagram": "Instagram",
+    "empty": "Ancora nessuna foto.",
+    "counter": "{current} / {total}",
+    "previous": "Foto precedente",
+    "next": "Foto successiva",
+    "open": "Apri la foto: {title}",
+    "filter": "Filtra per categoria"
+  },
+  "contact": {
+    "linkedin": "LinkedIn",
+    "basedIn": "Base a",
+    "emailMe": "Scrivimi una e-mail",
+    "name": "Nome",
+    "email": "E-mail",
+    "message": "Messaggio",
+    "send": "Invia messaggio",
+    "sending": "Invio in corso…",
+    "success": "Grazie! Il messaggio è stato inviato.",
+    "error": "Qualcosa è andato storto. Riprova o scrivimi una e-mail.",
+    "rateLimited": "Troppi messaggi da questa connessione. Riprova più tardi.",
+    "validation": {
+      "nameRequired": "Inserisci il tuo nome.",
+      "emailInvalid": "Inserisci un indirizzo e-mail valido.",
+      "messageShort": "Il messaggio è troppo corto (almeno 10 caratteri).",
+      "messageLong": "Il messaggio è troppo lungo.",
+      "fieldLong": "Questo campo è troppo lungo."
+    }
+  },
+  "preview": {
+    "banner": "Anteprima: stai vedendo le bozze non pubblicate",
+    "exit": "Esci dall'anteprima"
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "text": "La pagina che cerchi non esiste o è stata spostata.",
+    "back": "Torna alla home"
+  },
+  "error": {
+    "title": "Qualcosa è andato storto",
+    "text": "Si è verificato un errore imprevisto. Riprova.",
+    "retry": "Riprova"
+  }
+}

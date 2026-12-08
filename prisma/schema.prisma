@@ -1,0 +1,240 @@
+// Portfolio schema (docs/design/portfolio-spec.md §6).
+//
+// Conventions
+// - The admin edits these tables directly (the "working copy" / draft).
+// - "Publish" freezes the whole working copy into a `Publication` row (zod-validated JSON snapshot).
+//   The public site reads ONLY the latest publication; Draft Mode reads the working copy.
+// - Translatable text is JSON `{ en: string, it?: string }` (empty IT falls back to EN).
+// - Files are stored as storage keys only (never URLs): the base URL comes from the environment.
+// - Real migrations only (`prisma migrate dev`), never `db push`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+}
+
+enum EntryKind {
+  EXPERIENCE
+  EDUCATION
+}
+
+enum PreviewMode {
+  AUTO
+  UPLOAD
+  NONE
+}
+
+// ============================================================ auth (Auth.js)
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ============================================================ site content
+
+/// Singleton working copy of the profile/contacts/SEO block (id = 1). Shape: `SiteContent` (src/lib/content/schema.ts).
+model SiteSettings {
+  id        Int      @id @default(1)
+  content   Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Experience + education. Opens in the detail Sheet on the home page.
+model Entry {
+  id          String    @id @default(cuid())
+  kind        EntryKind
+  slug        String    @unique
+  org         String
+  about       Json // {en,it} short description
+  place       String    @default("")
+  logoKey     String?
+  initials    String?
+  startDate   DateTime? @db.Date
+  endDate     DateTime? @db.Date // null with a startDate = ongoing
+  periodLabel String? // e.g. "5 months" when dates are not enough
+  note        Json? // {en,it} short line shown in the Education list
+  skills      String[]
+  projectId   String?
+  visible     Boolean   @default(true)
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  roles   Role[]
+
+  @@index([kind, position])
+}
+
+model Role {
+  id       String @id @default(cuid())
+  entryId  String
+  title    Json // {en,it}
+  period   String @default("")
+  points   Json // {en: string[], it?: string[]}
+  position Int    @default(0)
+
+  entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([entryId, position])
+}
+
+model SkillGroup {
+  id       String   @id @default(cuid())
+  label    Json // {en,it}
+  items    String[]
+  position Int      @default(0)
+}
+
+model Project {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  summary     Json // {en,it}
+  category    String      @default("Web")
+  year        Int
+  tags        String[]
+  role        Json // {en,it}
+  client      String?
+  stack       String[]
+  links       Json // [{label, url}]
+  previewMode PreviewMode @default(NONE)
+  liveUrl     String?
+  previewKey  String? // final preview image (screenshot or upload)
+  sections    Json // [{title:{en,it}, body:{en,it}}] markdown bodies
+  gallery     Json // [{key, caption:{en,it}, width, height}]
+  featured    Boolean     @default(false)
+  position    Int         @default(0)
+  status      Status      @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  entries Entry[]
+
+  @@index([status, position])
+}
+
+model PhotoCategory {
+  id       String  @id @default(cuid())
+  name     Json // {en,it}
+  position Int     @default(0)
+  photos   Photo[]
+}
+
+model Photo {
+  id          String   @id @default(cuid())
+  key         String // storage key of the untouched original (content-hashed)
+  contentHash String   @unique
+  variants    Json // [{width, height, format, key}]
+  width       Int
+  height      Int
+  blurDataUrl String?
+  title       String   @default("")
+  alt         Json // {en,it}: EN required to publish
+  categoryId  String?
+  camera      String?
+  lens        String?
+  settings    String? // "f/2.8 · 1/200 s · ISO 100"
+  showExif    Boolean  @default(true)
+  showOnHome  Boolean  @default(false)
+  position    Int      @default(0)
+  status      Status   @default(PUBLISHED)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category PhotoCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([categoryId, position])
+}
+
+// ============================================================ publishing
+
+/// Immutable snapshot of the whole working copy. The newest row is what the public site serves.
+model Publication {
+  id        String   @id @default(cuid())
+  content   Json // `Snapshot` (src/lib/content/schema.ts)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// One row per unpublished change (collapsed per entity + summary). Cleared on publish / revert.
+model ChangeLog {
+  id        String   @id @default(cuid())
+  entity    String // "profile" | "contacts" | "entry" | "skills" | "project" | "photo" | "category"
+  entityId  String   @default("")
+  summary   String
+  createdAt DateTime @default(now())
+
+  @@unique([entity, entityId, summary])
+  @@index([createdAt])
+}
+
+// ============================================================ contact
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  body      String
+  locale    String?
+  /// sha256(ip + secret): rate limiting without storing raw addresses.
+  ipHash    String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}

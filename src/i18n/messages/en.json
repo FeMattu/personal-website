@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "projectsTitle": "Projects",
+    "projectsDescription": "Websites, research and products built by {name}.",
+    "photographyTitle": "Photography",
+    "notFoundTitle": "Page not found"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "mainNav": "Main navigation",
+    "openMenu": "Open menu",
+    "language": "Language",
+    "home": "{name}, home",
+    "close": "Close",
+    "external": "(opens in a new tab)",
+    "social": "Social profiles"
+  },
+  "nav": {
+    "work": "Work",
+    "experience": "Experience",
+    "education": "Education",
+    "photography": "Photography",
+    "contact": "Contact",
+    "downloadCv": "Download CV",
+    "admin": "Admin",
+    "backToTop": "Back to top",
+    "allProjects": "All projects",
+    "home": "Home",
+    "projects": "Projects"
+  },
+  "hero": {
+    "seeWork": "See my work",
+    "getInTouch": "Get in touch",
+    "findMe": "Find me on",
+    "currently": "Currently",
+    "portrait": "Portrait of {name}",
+    "portraitPlaceholder": "Portrait · 4:5"
+  },
+  "sections": {
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills",
+    "selectedWork": "Selected work",
+    "lens": "Through the lens",
+    "contact": "Contact",
+    "selectRole": "Select a role to see the details",
+    "interests": "Interests",
+    "openGallery": "Open gallery"
+  },
+  "entry": {
+    "period": "Period",
+    "location": "Location",
+    "roles": "Roles",
+    "skills": "Skills",
+    "relatedProject": "Related project",
+    "now": "Now",
+    "open": "Details: {title}"
+  },
+  "projects": {
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "all": "All",
+    "filter": "Filter by category",
+    "role": "Role",
+    "partner": "Partner",
+    "year": "Year",
+    "stack": "Stack",
+    "links": "Links",
+    "openLive": "Open live",
+    "nextProject": "Next project",
+    "previewOf": "Preview — {title}",
+    "noPreview": "No preview available",
+    "empty": "No projects yet.",
+    "gallery": "Gallery"
+  },
+  "photos": {
+    "all": "All",
+    "instagram": "Instagram",
+    "empty": "No photos yet.",
+    "counter": "{current} / {total}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "open": "Open photo: {title}",
+    "filter": "Filter by category"
+  },
+  "contact": {
+    "linkedin": "LinkedIn",
+    "basedIn": "Based in",
+    "emailMe": "Write me an e-mail",
+    "name": "Name",
+    "email": "E-mail",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "success": "Thanks! Your message has been sent.",
+    "error": "Something went wrong. Please try again or e-mail me.",
+    "rateLimited": "Too many messages from this connection. Please try again later.",
+    "validation": {
+      "nameRequired": "Please enter your name.",
+      "emailInvalid": "Please enter a valid e-mail address.",
+      "messageShort": "The message is too short (at least 10 characters).",
+      "messageLong": "The message is too long.",
+      "fieldLong": "This field is too long."
+    }
+  },
+  "preview": {
+    "banner": "Preview: you are seeing unpublished drafts",
+    "exit": "Exit preview"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has been moved.",
+    "back": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
+  }
+}

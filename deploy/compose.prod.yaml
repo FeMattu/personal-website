@@ -1,0 +1,55 @@
+# Production on the VPS (nginx on the host terminates TLS and proxies to 127.0.0.1:${APP_PORT}).
+# Installed as /opt/apps/personal-website/compose.yaml; images come from GHCR (see deploy/deploy.sh).
+#   IMAGE_TAG=<git sha> docker compose up -d
+# Secrets live only in /opt/apps/personal-website/.env on the server (see .env.example).
+name: personal-website
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: site
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: site
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U site -d site']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Once per deploy: real migrations + idempotent seed (never overwrites admin edits). The app waits for it.
+  migrate:
+    image: ghcr.io/femattu/personal-website-migrate:${IMAGE_TAG:-latest}
+    restart: 'no'
+    environment:
+      DATABASE_URL: postgresql://site:${POSTGRES_PASSWORD}@db:5432/site
+      SEED: 'true'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: ghcr.io/femattu/personal-website:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://site:${POSTGRES_PASSWORD}@db:5432/site
+      AUTH_TRUST_HOST: 'true'
+      STORAGE_DRIVER: local
+      LOCAL_STORAGE_DIR: /data/storage
+    volumes:
+      - storage-data:/data/storage
+    ports:
+      - '127.0.0.1:${APP_PORT:-3220}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  storage-data:
