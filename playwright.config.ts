@@ -26,7 +26,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm exec next dev --port ${PORT}`,
-    url: `http://localhost:${PORT}/it`,
+    url: `http://localhost:${PORT}/`,
     reuseExistingServer: true,
     timeout: 120_000,
   },
