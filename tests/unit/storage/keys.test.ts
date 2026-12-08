@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  avatarKey,
   cacheControlFor,
-  coverKey,
+  uploadKey,
   isSafeKey,
   originalKey,
   sha256Hex,
@@ -37,8 +36,8 @@ describe('key builders', () => {
   it('builds keys', () => {
     expect(originalKey(H, 'JPG')).toBe(`originals/aa/${H}.jpg`)
     expect(variantKey(H, 640, 'avif')).toBe(`v/${H}/640.avif`)
-    expect(avatarKey(H, '.png')).toBe(`uploads/avatar/${H}.png`)
-    expect(coverKey(H, 'webp')).toBe(`uploads/cover/${H}.webp`)
+    expect(uploadKey('portrait', H, '.png')).toBe(`uploads/portrait/${H}.png`)
+    expect(uploadKey('gallery', H, 'webp')).toBe(`uploads/gallery/${H}.webp`)
   })
   it('validates inputs', () => {
     expect(() => originalKey('nope', 'jpg')).toThrow()
@@ -55,7 +54,11 @@ describe('key builders', () => {
 
 describe('cacheControlFor', () => {
   it('is immutable for hashed keys', () => {
-    for (const k of [originalKey(H, 'jpg'), variantKey(H, 320, 'webp'), avatarKey(H, 'png')]) {
+    for (const k of [
+      originalKey(H, 'jpg'),
+      variantKey(H, 320, 'webp'),
+      uploadKey('cv', H, 'pdf'),
+    ]) {
       expect(cacheControlFor(k)).toBe('public, max-age=31536000, immutable')
     }
   })
