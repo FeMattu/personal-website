@@ -21,6 +21,9 @@ export interface StoredUpload {
 }
 
 const MB = 1024 * 1024
+/** Upper bound on decoded pixels (≈100 MP covers every camera) so a crafted file cannot exhaust memory. */
+export const MAX_INPUT_PIXELS = 100_000_000
+sharp.cache(false)
 export const UPLOAD_LIMITS: Record<UploadKind, number> = {
   portrait: 15 * MB,
   og: 10 * MB,
@@ -76,10 +79,10 @@ export async function storeUpload(kind: UploadKind, file: File): Promise<StoredU
   if (kind === 'logo') {
     let source: Sharp
     if (isSvg(bytes)) {
-      source = sharp(bytes, { density: 300 })
+      source = sharp(bytes, { density: 300, limitInputPixels: MAX_INPUT_PIXELS })
     } else {
       assertImage(bytes, file.type, UPLOAD_LIMITS.logo)
-      source = sharp(bytes).rotate()
+      source = sharp(bytes, { limitInputPixels: MAX_INPUT_PIXELS }).rotate()
     }
     const out = await source
       .resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -95,7 +98,9 @@ export async function storeUpload(kind: UploadKind, file: File): Promise<StoredU
   }
 
   assertImage(bytes, file.type, UPLOAD_LIMITS[kind])
-  const out = await RENDER[kind](sharp(bytes).rotate()).toBuffer({ resolveWithObject: true })
+  const out = await RENDER[kind](
+    sharp(bytes, { limitInputPixels: MAX_INPUT_PIXELS }).rotate(),
+  ).toBuffer({ resolveWithObject: true })
   return {
     key: await put(kind, out.data, 'webp', 'image/webp'),
     name,

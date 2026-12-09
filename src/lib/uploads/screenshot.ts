@@ -60,8 +60,15 @@ export async function captureScreenshot(
     throw new UploadError('Lo screenshot non è stato generato')
   }
 
-  const image = await fetchImpl(shotUrl, { signal: AbortSignal.timeout(30_000) })
+  const shotHost = new URL(shotUrl).hostname
+  if (shotHost !== 'microlink.io' && !shotHost.endsWith('.microlink.io')) {
+    throw new UploadError('Risposta del servizio di screenshot non valida')
+  }
+  const image = await fetchImpl(shotUrl, { redirect: 'error', signal: AbortSignal.timeout(30_000) })
   if (!image.ok) throw new UploadError('Impossibile scaricare lo screenshot')
+  if (Number(image.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES) {
+    throw new UploadError('Screenshot troppo grande')
+  }
   const bytes = Buffer.from(await image.arrayBuffer())
   if (bytes.length === 0 || bytes.length > MAX_IMAGE_BYTES)
     throw new UploadError('Screenshot non valido')
