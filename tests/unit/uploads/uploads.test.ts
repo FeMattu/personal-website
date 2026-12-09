@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createLimiter } from '@/lib/auth/rate-limit'
+import { clientIp, createLimiter } from '@/lib/auth/rate-limit'
 import { resetStorage } from '@/lib/storage'
 import { UploadError, storeUpload } from '@/lib/uploads/images'
 import { cameraLabel, ingestPhoto, settingsLabel, titleFromFilename } from '@/lib/uploads/photo'
@@ -111,5 +111,13 @@ describe('guards', () => {
     ])
     expect(limiter.hit('b', 2)).toBe(true)
     expect(limiter.hit('a', 1500)).toBe(true)
+  })
+
+  it('keys the rate limit on the proxy-set address, not on a client-chosen first hop', () => {
+    expect(
+      clientIp(new Headers({ 'x-real-ip': '203.0.113.7', 'x-forwarded-for': '1.2.3.4' })),
+    ).toBe('203.0.113.7')
+    expect(clientIp(new Headers({ 'x-forwarded-for': '1.2.3.4, 203.0.113.7' }))).toBe('203.0.113.7')
+    expect(clientIp(new Headers())).toBe('unknown')
   })
 })

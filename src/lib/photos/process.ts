@@ -52,7 +52,7 @@ export async function processImage(
   const formats = options.formats ?? DEFAULT_FORMATS
 
   // Bake the EXIF orientation into pixels once; every derivative starts from this buffer.
-  const { data: oriented, info } = await sharp(buffer)
+  const { data: oriented, info } = await sharp(buffer, { limitInputPixels: 100_000_000 })
     .rotate()
     .toBuffer({ resolveWithObject: true })
   const { width, height } = info

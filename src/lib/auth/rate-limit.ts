@@ -23,7 +23,12 @@ export function createLimiter({ max, windowMs }: { max: number; windowMs: number
 
 export const loginLimiter = createLimiter({ max: 10, windowMs: 15 * 60 * 1000 })
 
-/** First hop of X-Forwarded-For (set by nginx), else X-Real-IP. */
+/**
+ * Client address for rate limiting. nginx overwrites X-Real-IP / X-Forwarded-For with `$remote_addr`, so a client
+ * cannot choose its own key; X-Real-IP is preferred, then the LAST X-Forwarded-For hop (the one our proxy added).
+ */
 export function clientIp(h: Headers): string {
-  return h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
+  const realIp = h.get('x-real-ip')?.trim()
+  if (realIp) return realIp
+  return h.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
 }
